@@ -92,7 +92,6 @@ const PERIODS_PER_DAY = 8; // 45-minute periods
 const GROUPS: Group[] = ["A", "B", "C"];
 const LOCAL_KEY = "routine_app_prod_v1";
 
-
 const PERIOD_TIMES = [
   "08:00 am - 08:45 am",
   "08:45 am - 09:30 am",
@@ -112,11 +111,10 @@ function uid(prefix = "id"): ID {
     // TypeScript knows randomUUID exists on Crypto
     return crypto.randomUUID();
   }
-  
+
   // Fallback for older environments
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
 }
-
 
 function shortName(full = "") {
   return full
@@ -149,26 +147,16 @@ function tryParseJson<T = unknown>(s: string | null): T | null {
   }
 }
 
-
-
-
-
 type Timetable<T> = (T | null)[][];
-
-
 
 interface TeacherPanelProps {
   teachers: Teacher[];
   teacherRoutine: Record<string, Timetable<RoutineCell>>;
 }
 
-
 interface LabPanelProps {
   labRoutine: Record<string, Timetable<RoutineCell>>;
 }
-
-
-
 
 // ------------------- App Component -------------------
 
@@ -199,16 +187,21 @@ export default function Page() {
   //   Record<string, RoutineCell[][]>
   // >({});
 
+  const [masterRoutine, setMasterRoutine] = useState<
+    Record<string, Record<number, Record<Group, Timetable<RoutineCell>>>>
+  >({});
 
+  const [teacherRoutine, setTeacherRoutine] = useState<
+    Record<string, Timetable<RoutineCell>>
+  >({});
 
-const [masterRoutine, setMasterRoutine] = useState<Record<string, Record<number, Record<Group, Timetable<RoutineCell>>>>>({});
+  const [labRoutine, setLabRoutine] = useState<
+    Record<string, Timetable<RoutineCell>>
+  >({});
 
-const [teacherRoutine, setTeacherRoutine] = useState<Record<string, Timetable<RoutineCell>>>({});
-
-const [labRoutine, setLabRoutine] = useState<Record<string, Timetable<RoutineCell>>>({});
-
-const [roomRoutine, setRoomRoutine] = useState<Record<string, Timetable<RoutineCell>>>({});
-
+  const [roomRoutine, setRoomRoutine] = useState<
+    Record<string, Timetable<RoutineCell>>
+  >({});
 
   // Load from localStorage on mount
   useEffect(() => {
@@ -378,12 +371,14 @@ const [roomRoutine, setRoomRoutine] = useState<Record<string, Timetable<RoutineC
     const roomTT: Record<string, boolean[][]> = {};
 
     // result structures
-    const master: Record<ID, Record<number, Record<Group, Timetable<RoutineCell>>>> = {};
+    const master: Record<
+      ID,
+      Record<number, Record<Group, Timetable<RoutineCell>>>
+    > = {};
 
     const teacherRes: Record<ID, Timetable<RoutineCell>> = {};
     const labRes: Record<string, Timetable<RoutineCell>> = {};
     const roomRes: Record<string, Timetable<RoutineCell>> = {};
-    
 
     // init
 
@@ -908,7 +903,7 @@ const [roomRoutine, setRoomRoutine] = useState<Record<string, Timetable<RoutineC
                     ))}
                   </select>
                 </div>
-                <div className="flex items-center gap-3 mt-2">
+                <div className="flex items-center gap-1 mt-2">
                   <label className="flex items-center gap-2">
                     <input id="subIsLab" type="checkbox" className="mr-1" /> Is
                     Lab
@@ -933,7 +928,7 @@ const [roomRoutine, setRoomRoutine] = useState<Record<string, Timetable<RoutineC
                     ))}
                   </select>
                   <select id="subTeacher" className="border p-2 rounded">
-                    <option value="">Assign teacher (optional)</option>
+                    <option value="">Assign teacher </option>
                     {teachers.map((th) => (
                       <option key={th.id} value={th.id}>
                         {th.name}
@@ -942,8 +937,8 @@ const [roomRoutine, setRoomRoutine] = useState<Record<string, Timetable<RoutineC
                   </select>
                   <input
                     id="subCategory"
-                    placeholder="Category (PE/Life Skills)"
-                    className="border p-2 rounded"
+                    placeholder="(PE/Life Skills)"
+                    className="border p-2 rounded w-[50%]"
                   />
                   <button
                     className="px-3 py-2 bg-indigo-600 text-white rounded"
@@ -1224,22 +1219,22 @@ const [roomRoutine, setRoomRoutine] = useState<Record<string, Timetable<RoutineC
             </div>
           )}
 
-            {viewMode === "teacher" && (
-              <div>
-                <h4 className="font-semibold mb-2">Teacher routine</h4>
-                <TeacherPanel
-                  teachers={teachers}
-                  teacherRoutine={teacherRoutine}
-                />
-              </div>
-            )}
+          {viewMode === "teacher" && (
+            <div>
+              <h4 className="font-semibold mb-2">Teacher routine</h4>
+              <TeacherPanel
+                teachers={teachers}
+                teacherRoutine={teacherRoutine}
+              />
+            </div>
+          )}
 
-            {viewMode === "lab" && (
-              <div>
-                <h4 className="font-semibold mb-2">Lab routine</h4>
-                <LabPanel labRoutine={labRoutine} />
-              </div>
-            )}
+          {viewMode === "lab" && (
+            <div>
+              <h4 className="font-semibold mb-2">Lab routine</h4>
+              <LabPanel labRoutine={labRoutine} />
+            </div>
+          )}
         </div>
       </section>
 
@@ -1311,10 +1306,7 @@ function renderTimetable(tt: Timetable<RoutineCell>) {
   );
 }
 
-function TeacherPanel({
-  teachers,
-  teacherRoutine,
-}:TeacherPanelProps) {
+function TeacherPanel({ teachers, teacherRoutine }: TeacherPanelProps) {
   const [selected, setSelected] = useState<ID | "">("");
   const tt = selected
     ? teacherRoutine[selected] ?? emptyTimetable<RoutineCell>()
@@ -1350,9 +1342,7 @@ function TeacherPanel({
   );
 }
 
-function LabPanel({
-  labRoutine,
-}: LabPanelProps) {
+function LabPanel({ labRoutine }: LabPanelProps) {
   const labs = Object.keys(labRoutine);
   const [sel, setSel] = useState("");
   const tt = sel ? labRoutine[sel] ?? emptyTimetable<RoutineCell>() : null;
@@ -1382,4 +1372,3 @@ function LabPanel({
     </div>
   );
 }
-
